@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 
+import { SpeechInputDevScreen } from './src/ui/dev/SpeechInputDevScreen';
 import { SpeechOutputDevScreen } from './src/ui/dev/SpeechOutputDevScreen';
 import { PlaceholderScreen } from './src/ui/PlaceholderScreen';
 
@@ -11,5 +12,6 @@ const devPage =
 
 export default function App() {
   if (devPage === 'speech') return <SpeechOutputDevScreen />;
+  if (devPage === 'speech-input') return <SpeechInputDevScreen />;
   return <PlaceholderScreen />;
 }
