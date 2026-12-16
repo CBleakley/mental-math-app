@@ -19,4 +19,4 @@ One tap starts a real voice session on the deployed site.
 
 ## Done when
 
-- [ ] A full 5-minute session runs in Chrome on Windows with no taps after Start.
+- [ ] A full 5-minute session runs in Chrome on the Mac with no taps after Start.

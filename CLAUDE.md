@@ -3,7 +3,7 @@
 Hands-free, voice-driven mental maths trainer. Expo + React Native, TypeScript throughout. Web prototype first (Safari on iPhone), native iOS later.
 
 ## Commands
-- `npx expo start --web` — dev server (quick checks in Chrome on Windows; real test is Safari on iPhone)
+- `npx expo start --web` — dev server (quick checks in Chrome on the Mac; real test is Safari on iPhone)
 - `npm test` — Jest
 - Deploy: push to GitHub → Netlify auto-deploys (HTTPS needed for mic)
 
@@ -50,7 +50,7 @@ Milestone decisions:
 - Log every answer, command and timing in a session event log, to measure mishears and speech-start timing on the iPhone.
 
 ## Tickets
-Work is tracked as markdown in `tickets/`, not GitHub issues. `tickets/README.md` has the completion order and decisions; each `M1-xx-*.md` has a Status line (`todo` → `in progress` → `done`). Start a ticket only when everything in its "Depends on" line is done, and update its Status as you go.
+Work is tracked as markdown in `m1-tickets/tickets/`, not GitHub issues. `m1-tickets/tickets/README.md` has the completion order and decisions; each `M1-xx-*.md` has a Status line (`todo` → `in progress` → `done`). Start a ticket only when everything in its "Depends on" line is done, and update its Status as you go.
 
 ## Decision boundary
 Decide small technical details yourself (library versions, file layout, naming). Ask Conor before anything that changes how the app behaves, sounds or feels, costs money, or sends data off the device.

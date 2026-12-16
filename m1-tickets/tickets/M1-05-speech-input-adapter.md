@@ -19,8 +19,8 @@ Reliable answers and a usable speech-start time.
 
 ## Done when
 
-- [ ] A dev page shows transcripts and timestamps for 20 spoken numbers in Safari on the iPhone.
-- [ ] No hangs between turns.
+- [x] A dev page shows transcripts and timestamps for 20 spoken numbers in Safari on the iPhone.
+- [x] No hangs between turns.
 
 ## Note
 
