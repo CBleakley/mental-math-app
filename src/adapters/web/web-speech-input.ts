@@ -69,6 +69,10 @@ export interface WebSpeechInputOptions {
 const QUICK_END_MS = 300;
 /** This many quick ends in a row means the recogniser is not working: the turn fails. */
 const MAX_QUICK_ENDS = 5;
+/** How long `requestPermission` waits for the user to answer the browser's prompts. */
+const PERMISSION_WAIT_MS = 60_000;
+/** Once the mic has opened, how long `requestPermission` waits for it to close again. */
+const PERMISSION_CLOSE_MS = 1000;
 
 interface Turn {
   listener: SpeechInputListener;
@@ -127,6 +131,51 @@ export class WebSpeechInput implements SpeechInput {
   /** Whether this browser has speech recognition at all. */
   get isSupported(): boolean {
     return this.createRecognition !== null;
+  }
+
+  /**
+   * Asks for the microphone, and for speech recognition where the browser asks separately
+   * (Safari). Call it synchronously in the Start tap. It opens a recogniser just long enough
+   * for the prompts to be answered, so it asks for exactly what a listening turn needs.
+   *
+   * Resolves to null when listening can go ahead, otherwise to the fatal error. Transient
+   * problems resolve to null: the session's own turns deal with those. Never rejects.
+   */
+  requestPermission(): Promise<SpeechInputErrorCode | null> {
+    this.stop();
+    if (!this.createRecognition) return Promise.resolve('unavailable');
+    const rec = this.createRecognition();
+    rec.lang = this.lang;
+
+    return new Promise((resolve) => {
+      let cancelTimer: Cancel = () => {};
+      const settle = (code: SpeechInputErrorCode | null) => {
+        cancelTimer();
+        detach(rec);
+        abortQuietly(rec);
+        resolve(code);
+      };
+      const settleAfter = (ms: Millis) => {
+        cancelTimer();
+        cancelTimer = this.clock.schedule(ms, () => settle(null));
+      };
+      rec.onaudiostart = () => {
+        // Permission given. Wait for the mic to close, so it is off before the app speaks.
+        settleAfter(PERMISSION_CLOSE_MS);
+        abortQuietly(rec);
+      };
+      rec.onerror = (event) => {
+        const code = fatalCode(event.error);
+        if (code) settle(code);
+      };
+      rec.onend = () => settle(null);
+      settleAfter(PERMISSION_WAIT_MS);
+      try {
+        rec.start();
+      } catch (error) {
+        settle((error as { name?: string } | null)?.name === 'NotAllowedError' ? 'not-allowed' : null);
+      }
+    });
   }
 
   start(listener: SpeechInputListener): void {
@@ -309,11 +358,7 @@ export class WebSpeechInput implements SpeechInput {
     turn.rec = null;
     if (rec) {
       detach(rec);
-      try {
-        rec.abort();
-      } catch {
-        // Already stopped.
-      }
+      abortQuietly(rec);
     }
   }
 
@@ -337,6 +382,29 @@ function joinResults(results: RecognitionResultEventLike['results']): string {
     if (text) parts.push(text.trim());
   }
   return parts.join(' ').replace(/\s+/g, ' ').trim();
+}
+
+/** Browser error names that mean listening cannot work; null for transient ones. */
+function fatalCode(error: string): SpeechInputErrorCode | null {
+  switch (error) {
+    case 'not-allowed':
+      return 'not-allowed';
+    case 'audio-capture':
+      return 'audio-capture';
+    case 'service-not-allowed':
+    case 'language-not-supported':
+      return 'unavailable';
+    default:
+      return null;
+  }
+}
+
+function abortQuietly(rec: RecognitionLike): void {
+  try {
+    rec.abort();
+  } catch {
+    // Already stopped.
+  }
 }
 
 function detach(rec: RecognitionLike): void {

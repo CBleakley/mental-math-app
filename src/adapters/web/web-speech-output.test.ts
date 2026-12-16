@@ -6,6 +6,7 @@ function voice(name: string, lang: string, extra: Partial<SpeechSynthesisVoice> 
 }
 
 class FakeUtterance {
+  volume = 1;
   voice: SpeechSynthesisVoice | null = null;
   lang = '';
   onend: (() => void) | null = null;
@@ -240,5 +241,15 @@ describe('speak', () => {
     const { synth, output } = setup();
     output.stop();
     expect(synth.cancelCount).toBe(0);
+  });
+});
+
+describe('unlock', () => {
+  it('speaks a silent blank straight away, which the next speak replaces at full volume', () => {
+    const { synth, output } = setup();
+    output.unlock();
+    expect(synth.queue.map((u) => [u.text, u.volume])).toEqual([[' ', 0]]);
+    void output.speak('47 plus 38');
+    expect(synth.queue.map((u) => [u.text, u.volume])).toEqual([['47 plus 38', 1]]);
   });
 });

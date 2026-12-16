@@ -57,7 +57,8 @@ interface ProblemResult extends FinishedProblem {
   given: number | null;
 }
 
-const ERROR_TEXT: Record<SpeechInputErrorCode, string> = {
+/** What the screen says for each fatal mic error. */
+export const MIC_ERROR_TEXT: Record<SpeechInputErrorCode, string> = {
   'not-allowed': 'Microphone access was refused.',
   'no-speech': 'No speech was heard.',
   'audio-capture': 'The microphone could not be used.',
@@ -201,7 +202,7 @@ export class SessionController {
       if (turn.kind === 'fatal') {
         this.finished = true;
         this.endedBy = 'mic-error';
-        this.setState({ error: ERROR_TEXT[turn.code] });
+        this.setState({ error: MIC_ERROR_TEXT[turn.code] });
         return null;
       }
 
