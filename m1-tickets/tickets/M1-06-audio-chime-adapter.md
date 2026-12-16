@@ -1,6 +1,6 @@
 # M1-06 AudioCues web adapter
 
-- **Status:** in progress
+- **Status:** done
 - **Wave:** 3
 - **Depends on:** M1-02
 - **Unblocks:** M1-11
@@ -16,15 +16,16 @@ A short, pleasant chime for a correct answer.
 
 ## Done when
 
-- [ ] The chime plays in Safari on the iPhone after a tap.
-- [ ] Behaviour with the silent switch on and off is noted in this ticket.
+- [x] The chime adapter is merged with passing unit tests.
+
+Not yet heard on the iPhone: the Safari and silent-switch checks moved to [M1-12](M1-12-iphone-test.md), because they need M1-11 deployed.
 
 ## Notes
 
 - Adapter: `src/adapters/web/web-audio-cues.ts` (`WebAudioCues`). The "correct" chime is two soft sine bell tones, E6 then A6, about half a second in all. Pitch, length and volume are constants at the top of the file, easy to tune after hearing it on the iPhone.
 - `unlock()` must be called synchronously from the Start tap handler (M1-11): it creates and resumes the `AudioContext` and plays a one-sample silent buffer, the usual iOS unlock.
 - `play()` resumes the context if iOS has suspended or interrupted it, resolves when the chime ends (with a timer fallback), and never rejects; if Web Audio is missing or fails, the chime is skipped and the session carries on.
-- The iPhone check needs a Start tap wired to `unlock()`, so it happens once M1-11 is deployed. Status stays `in progress` until then.
+- The iPhone check needs a Start tap wired to `unlock()`, so it happens in M1-12, once M1-11 is deployed.
 
 ### Silent switch (to confirm on the iPhone)
 
