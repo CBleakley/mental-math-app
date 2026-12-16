@@ -1,8 +1,10 @@
+import { StatusBar } from 'expo-status-bar';
 import { Platform } from 'react-native';
 
 import { SpeechInputDevScreen } from './src/ui/dev/SpeechInputDevScreen';
 import { SpeechOutputDevScreen } from './src/ui/dev/SpeechOutputDevScreen';
-import { PlaceholderScreen } from './src/ui/PlaceholderScreen';
+import { useAppFonts } from './src/ui/fonts';
+import { PreviewApp } from './src/ui/preview/PreviewApp';
 
 // Dev pages, opened on web with ?dev=<name>.
 const devPage =
@@ -13,5 +15,16 @@ const devPage =
 export default function App() {
   if (devPage === 'speech') return <SpeechOutputDevScreen />;
   if (devPage === 'speech-input') return <SpeechInputDevScreen />;
-  return <PlaceholderScreen />;
+  return <MainApp />;
+}
+
+function MainApp() {
+  const fontsReady = useAppFonts();
+  if (!fontsReady) return null;
+  return (
+    <>
+      <PreviewApp />
+      <StatusBar style="light" />
+    </>
+  );
 }
