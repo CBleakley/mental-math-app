@@ -89,11 +89,29 @@ export class WebSpeechOutput implements SpeechOutput {
     });
   }
 
+  /** Calls `listener` whenever the list changes. Chrome reports its own voices first and the system's later. */
+  onVoicesChanged(listener: () => void): void {
+    this.synth?.addEventListener('voiceschanged', listener);
+  }
+
   setVoice(voiceId: string | null): void {
     this.voiceId = voiceId;
   }
 
+  /**
+   * Lets later `speak` calls work outside a tap. iOS Safari only speaks once an utterance has
+   * been started from a user gesture, so call this synchronously in the Start tap: it speaks
+   * a silent blank. A `speak` that follows replaces it if it is still going.
+   */
+  unlock(): void {
+    void this.utter(' ', 0);
+  }
+
   speak(text: string): Promise<void> {
+    return this.utter(text, 1);
+  }
+
+  private utter(text: string, volume: number): Promise<void> {
     this.stop();
     const synth = this.synth;
     if (!synth) return Promise.resolve();
@@ -103,6 +121,7 @@ export class WebSpeechOutput implements SpeechOutput {
       const voice = this.findVoice(synth);
       utterance.voice = voice;
       utterance.lang = voice?.lang || PREFERRED_LANG;
+      utterance.volume = volume;
 
       let cancelWatchdog: Cancel = () => {};
       const finish = () => {

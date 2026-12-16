@@ -1,7 +1,7 @@
-// Stand-in for the real composition root until M1-11 wires in the controller.
+// The screens on fake states, with no mic or speech, for checking designs.
 // Open with ?state=<name> (a key of fakeStates) to pin one screen state, e.g. ?state=wrong,
 // or ?state=settings for the settings screen.
-// Otherwise Start plays a short scripted loop through the session states.
+// With ?dev=preview, Start plays a short scripted loop through the session states.
 import { useEffect, useRef, useState } from 'react';
 
 import type { SessionState } from '../../core/contracts';

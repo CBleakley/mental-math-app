@@ -1,5 +1,5 @@
 import type { SpeechInputEvent } from '../../core/contracts';
-import { FakeClock } from '../../core/testing';
+import { FakeClock, flushMicrotasks } from '../../core/testing';
 import {
   type RecognitionErrorEventLike,
   type RecognitionEventLike,
@@ -274,5 +274,58 @@ describe('WebSpeechInput', () => {
     clock.advance(2000);
     expect(recs[0].aborted).toBe(true);
     expect(events.map((e) => e.type)).toEqual(['speech-start', 'interim']);
+  });
+});
+
+describe('requestPermission', () => {
+  function ask(options?: { supported?: boolean }) {
+    const s = setup(options);
+    const results: unknown[] = [];
+    void s.input.requestPermission().then((r) => results.push(r));
+    return { ...s, results };
+  }
+
+  it('starts a recogniser synchronously, and resolves once the mic has opened and closed', async () => {
+    const { last, results } = ask();
+    expect(last().started).toBe(true);
+    last().onaudiostart?.({});
+    expect(last().aborted).toBe(true);
+    await flushMicrotasks();
+    expect(results).toEqual([]);
+    last().end();
+    await flushMicrotasks();
+    expect(results).toEqual([null]);
+  });
+
+  it('resolves even if the browser never says the mic closed', async () => {
+    const { clock, last, results } = ask();
+    last().onaudiostart?.({});
+    await clock.advanceAsync(1000);
+    expect(results).toEqual([null]);
+  });
+
+  it.each([
+    ['not-allowed', 'not-allowed'],
+    ['service-not-allowed', 'unavailable'],
+    ['audio-capture', 'audio-capture'],
+  ])('reports %s as %s', async (error, code) => {
+    const { last, results } = ask();
+    last().error(error);
+    await flushMicrotasks();
+    expect(results).toEqual([code]);
+  });
+
+  it('lets the session go ahead after a transient error', async () => {
+    const { last, results } = ask();
+    last().error('network');
+    last().end();
+    await flushMicrotasks();
+    expect(results).toEqual([null]);
+  });
+
+  it('reports a browser without speech recognition', async () => {
+    const { results } = ask({ supported: false });
+    await flushMicrotasks();
+    expect(results).toEqual(['unavailable']);
   });
 });
